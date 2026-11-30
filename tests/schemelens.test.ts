@@ -317,3 +317,49 @@ describe("5. RLS Ownership & Purpose-Specific Consent Adapter", () => {
     expect(await readOwnProfile()).toBeNull();
   });
 });
+
+describe("6. Backend REST API Controllers (backend/routes/api.ts)", () => {
+  it("serves health check, scheme listing, 3-Gate eligibility, finance simulation, and DPDP consent vault", async () => {
+    const {
+      handleHealthCheck,
+      handleListSchemes,
+      handleEvaluateEligibility,
+      handleSimulateFinance,
+      handleGrantDpdpConsent,
+      handleSaveConsentedProfile,
+      handleEraseCitizenData,
+    } = await import("../backend/routes/api");
+
+    const health = handleHealthCheck();
+    expect(health.status).toBe("ok");
+    expect(health.catalogCount).toBeGreaterThanOrEqual(39);
+
+    const listed = handleListSchemes({ search: "PMEGP" });
+    expect(listed.count).toBeGreaterThanOrEqual(1);
+
+    const evaluated = handleEvaluateEligibility({ profile: SAMPLE_PERSONAS[0].profile });
+    expect(evaluated.summary?.totalEvaluated).toBeGreaterThanOrEqual(39);
+
+    const sim = handleSimulateFinance({
+      principal: 500000,
+      annualInterestRate: 5.0,
+      tenureYears: 5,
+      frequency: "MONTHLY",
+    });
+    expect(sim.principalReconciliationDelta).toBeLessThanOrEqual(1);
+
+    const consentRes = handleGrantDpdpConsent({
+      ownerUid: "citizen-001",
+      purpose: "profile_storage",
+    });
+    const profileRes = handleSaveConsentedProfile({
+      ownerUid: "citizen-001",
+      consentId: consentRes.consent.id,
+      profile: { fullName: "Sunita Devi", idNumber: "123456789012" },
+    });
+    expect(profileRes.profileRecord.profile.idNumber).toBe("XXXX-XXXX-9012");
+
+    const erased = handleEraseCitizenData("citizen-001");
+    expect(erased.erased).toBe(true);
+  });
+});
