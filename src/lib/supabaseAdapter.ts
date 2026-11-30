@@ -279,7 +279,7 @@ export async function createPartnerReferral(params: {
 }): Promise<ReferralRecord> {
   const activeAuthUid = await getAuthenticatedGuestUid();
   const now = new Date().toISOString();
-  const refCode = `REF-SIH26-${Math.floor(1000 + Math.random() * 9000)}`;
+  const refCode = `REF-SL-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const referral: ReferralRecord = {
     id: `ref-${Date.now()}`,
@@ -361,7 +361,7 @@ export function listAllReferralsForDemo(): ReferralRecord[] {
   return [
     {
       id: "ref-demo-1",
-      refCode: "REF-SIH26-8401",
+      refCode: "REF-SL-8401",
       ownerUid: "sample-demo-owner",
       profileId: "prof-demo-1",
       schemeSlug: "mahila-samriddhi-yojana",

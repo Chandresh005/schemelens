@@ -98,7 +98,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Center: Global Scheme Search Bar (Integrated from BHUSEWA) */}
+        {/* Center: Global Scheme Search Bar */}
         <div className="flex-1 max-w-md min-w-[240px]">
           <div className="flex items-center rounded-full border border-white/15 bg-zinc-900/90 pl-3.5 pr-1.5 py-1 transition-colors focus-within:border-[#FFCD75]">
             <Search className="h-4 w-4 text-[#FFCD75] shrink-0 mr-2" />

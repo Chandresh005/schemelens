@@ -1,4 +1,4 @@
--- SchemeLens v3.2 Minimal Hackathon & Production-Ready Schema with RLS
+-- SchemeLens Production-Ready Relational Schema with Row-Level Security (RLS)
 create extension if not exists pgcrypto;
 
 create table public.schemes (

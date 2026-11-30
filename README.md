@@ -1,6 +1,12 @@
 # SchemeLens — 3-Gate AI Scheme Matching, Financial Feasibility & SCA Routing Platform
 
-SchemeLens is a 3-Gate Decision-Support, Financial Feasibility, and Application Readiness Platform built with **React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Recharts, jsPDF, and Supabase RLS**.
+**SchemeLens** is an explainable 3-Gate decision-support, financial feasibility, and application readiness platform built with **React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Recharts, Leaflet, jsPDF, and Supabase RLS**.
+
+## Project Documentation Suite
+- [00_SchemeLens_Project_Overview.md](docs/00_SchemeLens_Project_Overview.md) — Complete Project Specification & Architecture Overview
+- [01_PDR_Product_Definition_and_Requirements.md](docs/01_PDR_Product_Definition_and_Requirements.md) — Product Definition & Requirements (PDR)
+- [02_TRD_Technical_Requirements_Document.md](docs/02_TRD_Technical_Requirements_Document.md) — Technical Requirements Document (TRD)
+- [03_UI_UX_and_Stepwise_Implementation_Guide.md](docs/03_UI_UX_and_Stepwise_Implementation_Guide.md) — UI/UX Design System & Implementation Guide
 
 ## Key Features
 - **Gate 1 — Deterministic Rule Eligibility & Sourced Benefit Tiers:** Evaluates 41 Central, Apex Corporation (NSFDC, NBCFDC, NSTFDC, NMDFC), JanSamarth, Higher Education, Agriculture/NABARD, Women/SHG, and State SCA schemes with clause-cited rule explanations, interactive What-If sliders, and side-by-side comparison (`Compare Schemes up to 3`).

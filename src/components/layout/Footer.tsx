@@ -14,10 +14,10 @@ export const Footer: React.FC = () => {
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <span className="font-display text-sm font-bold text-white">
-                SchemeLens <span className="text-[#FFCD75]">AI v3.2</span>
+                SchemeLens <span className="text-[#FFCD75]">AI</span>
               </span>
               <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-zinc-300">
-                SIH26092 Unified Platform
+                3-Gate Scheme Intelligence Platform
               </span>
             </div>
             <p className="max-w-xl leading-relaxed text-zinc-400">

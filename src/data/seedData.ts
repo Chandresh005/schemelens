@@ -1220,7 +1220,7 @@ export const SCHEME_VERSIONS_SEED: SchemeVersionRecord[] = [
       hi: "पीएम-अजय (प्रधानमंत्री अनुसूचित जाति अभ्युदय योजना) स्वरोजगार अनुदान",
     },
     summary: {
-      en: "Integrated from BHUSEWA: Central financial assistance providing up to 35%–50% direct capital subsidy grant plus 4.5% p.a. concessional credit up to ₹20 Lakh for SC self-employment and cluster enterprises.",
+      en: "Central financial assistance providing up to 35%–50% direct capital subsidy grant plus 4.5% p.a. concessional credit up to ₹20 Lakh for SC self-employment and cluster enterprises.",
       hi: "अनुसूचित जाति के स्वरोजगार उद्यमों के लिए 35%–50% प्रत्यक्ष पूंजी अनुदान और 4.5% वार्षिक रियायती दर पर ₹20 लाख तक की वित्तीय सहायता।",
     },
     eligibleSectors: ["Manufacturing", "Services", "Trading", "Agri-allied", "Artisan/Handicraft"],
@@ -1382,7 +1382,7 @@ export const SCHEME_VERSIONS_SEED: SchemeVersionRecord[] = [
         name: { en: "Brief Activity Profile / Project Quotation", hi: "संक्षिप्त व्यवसाय प्रोफ़ाइल / कोटेशन" },
       },
     ],
-    reviewer: "Integrated from BHUSEWA (SamriddhiAI-SIH26092)",
+    reviewer: "SchemeLens Policy Governance Team",
   },
   {
     id: "sv-swachhta-udyami-v3",
@@ -1406,7 +1406,7 @@ export const SCHEME_VERSIONS_SEED: SchemeVersionRecord[] = [
       hi: "एनएसएफडीसी स्वच्छता उद्यमी योजना (स्वच्छता एवं हरित उद्यम)",
     },
     summary: {
-      en: "Integrated from BHUSEWA: Special 4.0% p.a. concessional finance with 25% capital subsidy (up to ₹3.25 Lakh) for mechanized cleaning equipment, vacuum loaders, waste-management vehicles, and bio-toilet units up to ₹50 Lakh.",
+      en: "Special 4.0% p.a. concessional finance with 25% capital subsidy (up to ₹3.25 Lakh) for mechanized cleaning equipment, vacuum loaders, waste-management vehicles, and bio-toilet units up to ₹50 Lakh.",
       hi: "मशीनीकृत स्वच्छता उपकरण, वैक्यूम लोडर, कचरा प्रबंधन वाहन और बायो-टॉयलेट इकाइयों के लिए 4.0% वार्षिक ब्याज और 25% पूंजी सब्सिडी के साथ ₹50 लाख तक का ऋण।",
     },
     eligibleSectors: ["Services", "Manufacturing", "Agri-allied"],
@@ -1568,7 +1568,7 @@ export const SCHEME_VERSIONS_SEED: SchemeVersionRecord[] = [
         name: { en: "Identity Proof & Commercial License (if vehicle unit)", hi: "पहचान प्रमाण और वाणिज्यिक लाइसेंस" },
       },
     ],
-    reviewer: "Integrated from BHUSEWA (SamriddhiAI-SIH26092)",
+    reviewer: "SchemeLens Policy Governance Team",
   },
   {
     id: "sv-green-business-v3",
@@ -1592,7 +1592,7 @@ export const SCHEME_VERSIONS_SEED: SchemeVersionRecord[] = [
       hi: "ग्रीन बिजनेस योजना (ई-रिक्शा, सोलर एवं क्लीन-टेक उद्यम)",
     },
     summary: {
-      en: "Integrated from BHUSEWA: Super-concessional 4.0% p.a. finance with 25% subsidy support up to ₹15 Lakh for SC & OBC entrepreneurs purchasing E-Rickshaws, solar carts, solar pumps, and green micro-enterprises.",
+      en: "Super-concessional 4.0% p.a. finance with 25% subsidy support up to ₹15 Lakh for SC & OBC entrepreneurs purchasing E-Rickshaws, solar carts, solar pumps, and green micro-enterprises.",
       hi: "अनुसूचित जाति और ओबीसी उद्यमियों के लिए ई-रिक्शा, सोलर पंप और हरित सूक्ष्म-उद्यमों हेतु 4.0% वार्षिक ब्याज और 25% सब्सिडी के साथ ₹15 लाख तक का ऋण।",
     },
     eligibleSectors: ["Services", "Manufacturing", "Trading", "Agri-allied"],
@@ -1754,7 +1754,7 @@ export const SCHEME_VERSIONS_SEED: SchemeVersionRecord[] = [
         name: { en: "Aadhaar Card & Driving License (for EV mobility units)", hi: "आधार कार्ड और ड्राइविंग लाइसेंस" },
       },
     ],
-    reviewer: "Integrated from BHUSEWA (SamriddhiAI-SIH26092)",
+    reviewer: "SchemeLens Policy Governance Team",
   },
   {
     id: "sv-pm-vidyalaxmi-v3",
