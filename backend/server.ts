@@ -17,6 +17,7 @@ import {
   handleEvaluateEligibility,
   handleSimulateFinance,
   handleExtractVoiceTranscript,
+  handleWisprFlowMcpSync,
   handleLocatePartners,
   handleGrantDpdpConsent,
   handleSaveConsentedProfile,
@@ -111,10 +112,16 @@ export const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, handleSimulateFinance(body));
     }
 
-    // 7. Wispr Flow Bilingual Voice Transcript Extraction
+    // 7. Wispr Flow Bilingual Voice Transcript Extraction (1st Alternative -> 2nd Wispr Flow)
     if (req.method === "POST" && pathname === "/api/voice/extract") {
       const body = await parseJsonBody(req);
       return sendJson(res, 200, handleExtractVoiceTranscript(body));
+    }
+
+    // 7b. 2nd Fallback Engine: Wispr Flow MCP Sync (https://api.wisprflow.ai/connect/mcp)
+    if (req.method === "POST" && pathname === "/api/voice/wispr-mcp") {
+      const body = await parseJsonBody(req);
+      return sendJson(res, 200, await handleWisprFlowMcpSync(body));
     }
 
     // 8. Gate 3 — Verified SCA & Nodal Bank Partner Locator (with Haversine GPS sorting)

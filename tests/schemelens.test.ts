@@ -389,5 +389,18 @@ describe("6. Backend REST API Controllers (backend/routes/api.ts)", () => {
     expect(merged.strategiesUsed).toContain("wispr-flow-fallback");
     expect(merged.output.extractedFields.annualIncome).toBe(150000);
     expect(merged.output.extractedFields.requestedLoan).toBe(300000);
+
+    // 3. 2nd Engine Wispr Flow MCP Connector (https://api.wisprflow.ai/connect/mcp)
+    const { fetchFromWisprFlowMcp, WISPR_FLOW_MCP_URL } = await import(
+      "../src/packages/voice/wisprMcpClient"
+    );
+    expect(WISPR_FLOW_MCP_URL).toBe("https://api.wisprflow.ai/connect/mcp");
+    const mcpSync = await fetchFromWisprFlowMcp({
+      fallbackTranscript:
+        "My name is Sunita Devi, age 32, from Delhi no sorry Mumbai Maharashtra, annual income is 3 lakh no wait 1.8 lakh and loan डेढ़ लाख for handicraft.",
+    });
+    expect(mcpSync.endpoint).toBe("https://api.wisprflow.ai/connect/mcp");
+    expect(mcpSync.fallbackResult.output.extractedFields.annualIncome).toBe(180000);
+    expect(mcpSync.fallbackResult.output.extractedFields.requestedLoan).toBe(150000);
   });
 });

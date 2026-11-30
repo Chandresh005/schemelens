@@ -10,6 +10,7 @@ import { calculateFinanceScenario, type RepaymentFrequency } from "../../src/pac
 import { sortPartnersByDistance } from "../../src/packages/engine/geo";
 import { syncWithGovernmentOpenDataApi } from "../../src/packages/engine/schemeSyncEngine";
 import { extractWithFallbacks } from "../../src/packages/voice/fallbackChain";
+import { fetchFromWisprFlowMcp, WISPR_FLOW_MCP_URL } from "../../src/packages/voice/wisprMcpClient";
 import { SCHEME_VERSIONS_SEED, PARTNERS_SEED } from "../../src/data/seedData";
 import type { ApplicantProfile } from "../../src/packages/engine/rules";
 
@@ -213,6 +214,10 @@ export function handleExtractVoiceTranscript(body: {
     requiresMandatoryConfirmCard: true,
     extraction: fallbackResult.output,
     fallbackChain: {
+      primaryEngine: fallbackResult.primaryEngine,
+      secondaryEngine: fallbackResult.secondaryEngine,
+      wisprMcpEndpoint: WISPR_FLOW_MCP_URL,
+      usedWisprFallback: fallbackResult.usedWisprFallback,
       strategiesUsed: fallbackResult.strategiesUsed,
       inferredFields: fallbackResult.inferredFields,
       missingKeyFields: fallbackResult.missingKeyFields,
@@ -220,6 +225,16 @@ export function handleExtractVoiceTranscript(body: {
       totalKeyFieldCount: fallbackResult.totalKeyFieldCount,
     },
   };
+}
+
+export async function handleWisprFlowMcpSync(body: {
+  bearerToken?: string;
+  fallbackTranscript?: string;
+}) {
+  return fetchFromWisprFlowMcp({
+    bearerToken: body?.bearerToken || process.env.WISPR_FLOW_API_KEY,
+    fallbackTranscript: body?.fallbackTranscript,
+  });
 }
 
 export function handleLocatePartners(query: {
