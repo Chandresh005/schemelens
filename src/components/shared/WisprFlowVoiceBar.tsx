@@ -36,7 +36,7 @@ export function WisprFlowVoiceBar({
 
   const applyFallbackExtraction = (
     alternatives: string[],
-    provider: VoiceExtractionOutput["provider"],
+    provider: VoiceExtractionOutput["provider"] = "smart-alternative-primary",
     isSample = false
   ) => {
     setVoiceState("processing");
@@ -48,14 +48,19 @@ export function WisprFlowVoiceBar({
     setMissingKeyFields(res.missingKeyFields);
     setStrategiesUsed(res.strategiesUsed);
 
-    // If nothing at all could be extracted from speech/text, automatically open Strategy 4 (Guided Q&A fallback)
+    // If nothing at all could be extracted from speech/text, automatically open 1st Primary Guided Q&A
     if (Object.keys(res.output.extractedFields).length <= 1 && res.missingKeyFields.length >= 4) {
       setFallbackReason(
-        "Primary speech parser could not detect enough profile fields — switched to Guided Step-by-Step Auto-Fill."
+        "Voice transcript had insufficient fields — running 1st Primary Guided Step-by-Step Auto-Fill (with 2nd Wispr Flow Fallback ready)."
       );
       setVoiceState("guided");
+    } else if (res.usedWisprFallback) {
+      setFallbackReason(
+        "1st Engine (Smart Alternative Auto-Fill) handed off to 2nd Engine (Wispr Flow Fallback) for cue & self-correction parsing."
+      );
+      setVoiceState("review");
     } else {
-      setFallbackReason("");
+      setFallbackReason("1st Engine (Smart Alternative Auto-Fill) filled profile fields.");
       setVoiceState("review");
     }
   };
@@ -162,7 +167,7 @@ export function WisprFlowVoiceBar({
   const runUtteranceSimulation = (sampleText: string, isSample = false) => {
     applyFallbackExtraction(
       [sampleText],
-      isSample ? "sample-voice-preset" : "wispr-flow-local-engine",
+      isSample ? "sample-voice-preset" : "smart-alternative-primary",
       isSample
     );
   };
@@ -196,20 +201,24 @@ export function WisprFlowVoiceBar({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFCD75]/15 text-[#FFCD75] ring-1 ring-[#FFCD75]/30">
-              <Mic className="h-5 w-5" />
+              <Wand2 className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-white">
-                  Wispr Flow Voice Dictation & Self-Correction Engine
+                  Smart Auto-Fill Assistant (1st) &amp; Wispr Flow Fallback (2nd)
+                </span>
+                <span className="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  1st: Alternative Auto-Fill → 2nd: Wispr Flow
                 </span>
                 <span className="rounded-full border border-[#FFCD75]/40 bg-[#FFCD75]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#FFCD75]">
                   Alt + Space
                 </span>
               </div>
               <p className="mt-1 text-xs text-zinc-300">
-                Tap and tell us about your business in English or Hindi (e.g.{" "}
-                <em>&ldquo;income 3 lakh no wait 1.8 lakh, loan डेढ़ लाख&rdquo;</em>). You can always type instead.
+                Uses <strong>1st: Smart Guided &amp; Positional Auto-Fill</strong> first, and automatically falls back to{" "}
+                <strong>2nd: Wispr Flow Voice &amp; Self-Correction Engine</strong> (e.g.{" "}
+                <em>&ldquo;income 3 lakh no wait 1.8 lakh, loan डेढ़ लाख&rdquo;</em>).
               </p>
             </div>
           </div>
@@ -219,20 +228,21 @@ export function WisprFlowVoiceBar({
               <>
                 <button
                   type="button"
-                  onClick={() => setVoiceState("permission")}
+                  onClick={startGuidedFallbackDirectly}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFCD75] px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-[#fbd998] cursor-pointer"
+                  title="1st Primary: Step-by-step Smart Guided Auto-Fill Assistant"
                 >
-                  <Mic className="h-4 w-4" />
-                  Speak Your Profile
+                  <Wand2 className="h-4 w-4" />
+                  1st: Smart Auto-Fill
                 </button>
                 <button
                   type="button"
-                  onClick={startGuidedFallbackDirectly}
+                  onClick={() => setVoiceState("permission")}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sky-400/40 bg-sky-500/15 px-4 py-2.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 cursor-pointer"
-                  title="Alternative step-by-step guided auto-fill if voice dictation fails"
+                  title="2nd Alternative Fallback: Wispr Flow Voice Dictation"
                 >
-                  <Wand2 className="h-4 w-4 text-[#38BDF8]" />
-                  Guided Auto-Fill Alternative
+                  <Mic className="h-4 w-4 text-[#38BDF8]" />
+                  2nd: Wispr Flow Voice
                 </button>
               </>
             )}

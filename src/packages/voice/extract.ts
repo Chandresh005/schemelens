@@ -9,7 +9,12 @@ export interface VoiceExtractionOutput {
   extractedFields: Partial<ApplicantProfile>;
   confidence: "high" | "low";
   ambiguities: string[];
-  provider: "wispr-flow-cloud" | "wispr-flow-local-engine" | "sample-voice-preset";
+  provider:
+    | "smart-alternative-primary"
+    | "wispr-flow-fallback"
+    | "wispr-flow-cloud"
+    | "wispr-flow-local-engine"
+    | "sample-voice-preset";
 }
 
 const STATE_DISTRICT_LOOKUP: Array<{ state: string; districts: string[] }> = [

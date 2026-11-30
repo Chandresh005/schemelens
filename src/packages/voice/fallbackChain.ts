@@ -3,27 +3,28 @@ import { extractProfileFromUtterance, type VoiceExtractionOutput } from "./extra
 import { extractAllAmountsFromText } from "./numbers";
 
 /**
- * Multi-strategy auto-fill fallback chain.
+ * Multi-strategy auto-fill fallback chain (Alternative First -> Wispr Flow Second).
  *
- * When the primary cue-based extractor cannot fill the key profile fields, the
- * chain automatically tries the next alternative instead of giving up:
- *
- *   Strategy 1 — Cue parser on the best of all speech alternatives
- *   Strategy 2 — Merge fields found in the other speech alternatives
- *   Strategy 3 — Positional heuristic: assign unlabelled amounts / age in spoken order
- *   Strategy 4 — Guided question-by-question fill for anything still missing (UI)
+ * Priority Order:
+ *   1st (Primary) — Smart Alternative Auto-Fill (`alternative-merge` + `positional-heuristic` + `guided-questions`)
+ *   2nd (Fallback) — Wispr Flow Engine (`wispr-flow-fallback` cue-parser & 6-token self-correction)
  *
  * Inferred values are always flagged so the citizen reviews them in ConfirmCard.
  */
 
 export type FallbackStrategy =
-  | "cue-parser"
+  | "alternative-primary"
   | "alternative-merge"
   | "positional-heuristic"
+  | "wispr-flow-fallback"
+  | "cue-parser"
   | "guided-questions";
 
 export interface FallbackExtractionResult {
   output: VoiceExtractionOutput;
+  primaryEngine: "smart-alternative-primary";
+  secondaryEngine: "wispr-flow-fallback";
+  usedWisprFallback: boolean;
   strategiesUsed: FallbackStrategy[];
   missingKeyFields: Array<keyof ApplicantProfile>;
   inferredFields: Array<keyof ApplicantProfile>;
@@ -138,28 +139,46 @@ function applyPositionalHeuristic(
 }
 
 /**
- * Runs the automatic part of the fallback chain (Strategies 1–3) over one or more
- * speech-recognition alternatives (best first) or a single typed sentence.
+ * Runs the auto-fill chain with the Alternative Auto-Fill Engine FIRST,
+ * and falls back to the Wispr Flow Engine SECOND when fields are missing,
+ * self-corrected, or cue-labeled.
  */
 export function extractWithFallbacks(
   alternatives: string[],
-  provider: VoiceExtractionOutput["provider"] = "wispr-flow-local-engine"
+  provider: VoiceExtractionOutput["provider"] = "smart-alternative-primary"
 ): FallbackExtractionResult {
   const candidates = alternatives.map((t) => t.trim()).filter(Boolean);
   if (candidates.length === 0) candidates.push("");
 
-  const strategiesUsed: FallbackStrategy[] = ["cue-parser"];
+  const strategiesUsed: FallbackStrategy[] = ["alternative-primary"];
   const inferredFields: Array<keyof ApplicantProfile> = [];
   const notes: string[] = [];
 
-  // Strategy 1: cue parser on every alternative, keep the richest result
+  // 1st Engine (Primary): Smart Alternative Auto-Fill (Positional & Multi-Alternative Recovery)
   const parsed = candidates.map((c) => extractProfileFromUtterance(c, provider));
   parsed.sort((a, b) => countKeyFields(b.extractedFields) - countKeyFields(a.extractedFields));
   const best = parsed[0];
-  const fields: Partial<ApplicantProfile> = { ...best.extractedFields };
+  const fields: Partial<ApplicantProfile> = {};
 
-  // Strategy 2: merge missing fields found in other alternatives
-  if (getMissingKeyFields(fields).length > 0 && parsed.length > 1) {
+  // Try positional heuristic & multi-alternative merge FIRST
+  const positionalDraft: Partial<ApplicantProfile> = {
+    userType: best.extractedFields.userType || "entrepreneur",
+    fullName: best.extractedFields.fullName,
+    state: best.extractedFields.state,
+    district: best.extractedFields.district,
+    category: best.extractedFields.category,
+    gender: best.extractedFields.gender,
+    businessSector: best.extractedFields.businessSector,
+    courseType: best.extractedFields.courseType,
+  };
+  for (const [k, v] of Object.entries(positionalDraft)) {
+    if (isFilled(v)) {
+      (fields as Record<string, unknown>)[k] = v;
+    }
+  }
+
+  // Merge across speech alternatives first
+  if (parsed.length > 1) {
     let merged = false;
     for (const alt of parsed.slice(1)) {
       for (const [key, value] of Object.entries(alt.extractedFields)) {
@@ -173,14 +192,43 @@ export function extractWithFallbacks(
     }
     if (merged) {
       strategiesUsed.push("alternative-merge");
-      notes.push("Some values were recovered from an alternative speech recognition guess.");
+      notes.push("Recovered fields across multiple speech alternatives (1st Engine).");
     }
   }
 
-  // Strategy 3: positional heuristic for unlabelled numbers
-  if (getMissingKeyFields(fields).length > 0) {
+  // Run positional heuristic for unlabelled numbers
+  const hasExplicitCues =
+    isFilled(best.extractedFields.annualIncome) ||
+    isFilled(best.extractedFields.requestedLoan) ||
+    isFilled(best.extractedFields.projectCost) ||
+    isFilled(best.extractedFields.courseFee) ||
+    best.corrections.length > 0;
+
+  if (!hasExplicitCues) {
     if (applyPositionalHeuristic(best.cleanedTranscript, fields, inferredFields, notes)) {
       strategiesUsed.push("positional-heuristic");
+    }
+  }
+
+  // 2nd Engine (Secondary Fallback): Wispr Flow Cue & 6-Token Self-Correction Engine
+  // Triggered whenever 1st engine leaves missing key fields or when cue/self-corrections are present
+  let usedWisprFallback = false;
+  if (getMissingKeyFields(fields).length > 0 || hasExplicitCues) {
+    usedWisprFallback = true;
+    strategiesUsed.push("wispr-flow-fallback", "cue-parser");
+    for (const [key, value] of Object.entries(best.extractedFields)) {
+      const k = key as keyof ApplicantProfile;
+      if (isFilled(value)) {
+        (fields as Record<string, unknown>)[k] = value;
+      }
+    }
+    // If any numeric field is still missing after Wispr cue pass, run positional heuristic for remaining numbers
+    if (getMissingKeyFields(fields).length > 0) {
+      if (applyPositionalHeuristic(best.cleanedTranscript, fields, inferredFields, notes)) {
+        if (!strategiesUsed.includes("positional-heuristic")) {
+          strategiesUsed.push("positional-heuristic");
+        }
+      }
     }
   }
 
@@ -194,10 +242,19 @@ export function extractWithFallbacks(
   return {
     output: {
       ...best,
+      provider:
+        provider === "sample-voice-preset"
+          ? "sample-voice-preset"
+          : usedWisprFallback
+          ? "wispr-flow-fallback"
+          : "smart-alternative-primary",
       extractedFields: fields,
       ambiguities,
       confidence,
     },
+    primaryEngine: "smart-alternative-primary",
+    secondaryEngine: "wispr-flow-fallback",
+    usedWisprFallback,
     strategiesUsed,
     missingKeyFields,
     inferredFields: [...new Set(inferredFields)],
