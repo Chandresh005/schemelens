@@ -180,12 +180,13 @@ export function extractAllAmountsFromText(input: string): ParsedAmountCandidate[
   const normalized = input
     .replace(/₹|rs\.?|inr|rupees|रुपये|रुपए/gi, " ")
     .replace(/(\d),(\d{2}),(\d{3})\b/g, "$1$2$3")
-    .replace(/(\d),(\d{3})\b/g, "$1$2");
+    .replace(/(\d),(\d{3})\b/g, "$1$2")
+    .replace(/,/g, " | ");
 
   const tokens = normalized
     .toLowerCase()
     .split(/[\s/;]+/)
-    .map((t) => t.replace(/^[^a-z0-9\u0900-\u097F.]+|[^a-z0-9\u0900-\u097F.]+$/g, ""))
+    .map((t) => (t === "|" ? "|" : t.replace(/^[^a-z0-9\u0900-\u097F.]+|[^a-z0-9\u0900-\u097F.]+$/g, "")))
     .filter(Boolean);
 
   const results: ParsedAmountCandidate[] = [];

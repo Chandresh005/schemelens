@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SchemeLens — Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #09090B; }
+  body { font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif; color: #FAFAFA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide {
+    width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page;
+    background: radial-gradient(circle at 85% 10%, rgba(255,205,117,0.14), transparent 45%),
+                radial-gradient(circle at 5% 95%, rgba(56,189,248,0.10), transparent 40%), #09090B;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #FFCD75; font-weight: 700; margin-bottom: 14px; }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: -1.5px; }
+  h2 { font-size: 40px; font-weight: 800; line-height: 1.12; letter-spacing: -0.8px; margin-bottom: 28px; }
+  h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  p, li { font-size: 17px; line-height: 1.5; color: #D4D4D8; }
+  .gold { color: #FFCD75; }
+  .muted { color: #A1A1AA; }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 24px; }
+  .card.solid { background: #121216; }
+  .card.accent { border-color: rgba(255,205,117,0.5); background: rgba(255,205,117,0.07); }
+  .num { font-size: 46px; font-weight: 800; color: #FFCD75; line-height: 1; margin-bottom: 8px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin: 0 6px 6px 0; border: 1px solid rgba(255,255,255,0.18); color: #E4E4E7; }
+  .ok { color: #34D399; } .warn { color: #FBBF24; } .info { color: #38BDF8; } .bad { color: #FB7185; }
+  .footer { position: absolute; left: 72px; right: 72px; bottom: 26px; display: flex; justify-content: space-between; font-size: 12px; color: #71717A; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; }
+  .logo .mark { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #FFCD75, #D97706); color: #09090B; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .logo .name { font-size: 24px; font-weight: 800; }
+  ul.clean { list-style: none; }
+  ul.clean li { padding-left: 26px; position: relative; margin-bottom: 10px; }
+  ul.clean li::before { content: "▸"; position: absolute; left: 0; color: #FFCD75; }
+  .flow { display: flex; align-items: stretch; gap: 14px; }
+  .flow .step { flex: 1; }
+  .arrow { display: flex; align-items: center; color: #FFCD75; font-size: 28px; font-weight: 800; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #FFCD75, #D97706); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.10); color: #D4D4D8; }
+  th { color: #FFCD75; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+  .center { text-align: center; }
+  .big-quote { font-size: 30px; line-height: 1.35; font-weight: 600; color: #FAFAFA; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide" style="display:flex;flex-direction:column;justify-content:center;">
+  <div class="logo" style="margin-bottom:36px;"><div class="mark">SL</div><div class="name">Scheme<span class="gold">Lens</span></div></div>
+  <div class="kicker">Explainable AI for Government Scheme Access</div>
+  <h1>From <span class="gold">"Am I eligible?"</span><br/>to <span class="gold">"I'm ready to apply."</span></h1>
+  <p style="font-size:22px;margin-top:26px;max-width:880px;">A 3-Gate platform that matches citizens to government schemes, proves the loan is affordable, and prepares them for the right partner office — in their own language, with their data under their control.</p>
+  <div style="margin-top:34px;">
+    <span class="tag">Eligibility</span><span class="tag">Affordability</span><span class="tag">Readiness</span><span class="tag">Voice + OCR</span><span class="tag">DPDP Act 2023</span>
+  </div>
+  <div class="footer"><span>schemelens.vercel.app</span><span>github.com/Chandresh005/schemelens</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">The Problem</div>
+  <h2>Welfare credit exists. <span class="gold">Reaching it doesn't.</span></h2>
+  <div class="grid g2" style="gap:28px;">
+    <div class="grid" style="gap:16px;">
+      <div class="card solid"><h3>🧩 Fragmented & opaque rules</h3><p>Every scheme has its own age, income, category, cost and loan caps, buried in long PDF circulars across ministries, apex corporations and state agencies.</p></div>
+      <div class="card solid"><h3>💸 Eligible ≠ affordable</h3><p>Citizens learn the EMI only at the bank. Subsidy type, moratorium and repayment frequency change the real burden dramatically.</p></div>
+      <div class="card solid"><h3>📄 Rejected for paperwork</h3><p>Expired certificates, name mismatches and missing project quotations cause repeat visits and dropped applications.</p></div>
+    </div>
+    <div class="grid" style="gap:16px;">
+      <div class="card solid"><h3>🗣️ Language & literacy barriers</h3><p>Forms assume English literacy; people naturally say <em>"डेढ़ लाख"</em> or <em>"income 3 lakh — no wait, 1.8 lakh"</em>.</p></div>
+      <div class="card solid"><h3>🎯 Black-box scoring</h3><p>Existing tools show a "% match" without saying <em>which rule</em> failed or <em>where</em> it is written — and some even score by caste or gender.</p></div>
+      <div class="card solid"><h3>🔓 Privacy risk</h3><p>Aadhaar numbers and document images are collected and stored with no consent purpose, no expiry, and no way to erase.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>02</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <div class="kicker">The Solution</div>
+  <h2>Three gates. One honest answer.</h2>
+  <div class="flow" style="margin-top:10px;">
+    <div class="step card accent">
+      <div class="num">1</div><h3>Eligibility Gate</h3>
+      <p>Deterministic rule engine across <b>41 schemes</b>. Every pass/fail cites the official clause. Clear status: <span class="ok">Matched</span>, <span class="warn">Partial</span>, <span class="info">Needs info</span>, <span class="bad">Not matched</span>.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step card accent">
+      <div class="num">2</div><h3>Affordability Gate</h3>
+      <p>Monthly / quarterly / half-yearly / yearly EMI, upfront vs back-ended subsidy, moratorium disclosure, and savings vs a commercial loan.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step card accent">
+      <div class="num">3</div><h3>Readiness Gate</h3>
+      <p>Document checklist, on-device certificate check, printable dossier and the nearest verified State Channelizing Agency or bank.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:26px;display:flex;gap:30px;align-items:center;">
+    <div style="font-size:38px;">🎙️📷</div>
+    <p style="font-size:18px;"><b class="gold">Fast-track input:</b> speak your profile in Hindi or English, or scan a certificate — every extracted value is shown on a <b>"This is what we heard"</b> card for the citizen to confirm before anything changes.</p>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>03</span></div>
+</section>
+
+<!-- 4. Journey -->
+<section class="slide">
+  <div class="kicker">Citizen Journey</div>
+  <h2>Under 3 minutes from first tap to partner-ready dossier</h2>
+  <div class="grid g4" style="gap:16px;">
+    <div class="card solid"><div class="num" style="font-size:30px;">01</div><h3>Pick a goal</h3><p>Start a business, fund education, or browse all schemes from the home page.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">02</div><h3>4-step profile</h3><p>Basics → finances → project/course → review & consent. Or speak it in one sentence.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">03</div><h3>See matches</h3><p>Grouped results, rule-by-rule evidence, What-If sliders, compare up to 3 schemes.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">04</div><h3>Check the EMI</h3><p>Pick frequency & subsidy type; get a traffic-light affordability verdict.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">05</div><h3>Prepare documents</h3><p>Category checklist + on-device certificate check with instant feedback.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">06</div><h3>Download dossier</h3><p>Print or PDF a preparation summary to carry to the office.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">07</div><h3>Find the partner</h3><p>Nearest verified SCA / nodal bank by GPS, or filter by state and district.</p></div>
+    <div class="card solid"><div class="num" style="font-size:30px;">08</div><h3>Track referral</h3><p>Prepared → sent → received timeline, clearly not a sanction letter.</p></div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>04</span></div>
+</section>
+
+<!-- 5. Gate 1 deep dive -->
+<section class="slide">
+  <div class="kicker">Gate 1 · Explainable Eligibility</div>
+  <h2>Every "no" comes with a reason and a source</h2>
+  <div class="grid g2" style="gap:28px;">
+    <div>
+      <ul class="clean">
+        <li><b>Hard rule fails → <span class="bad">Not matched</span>, score = null.</b> No misleading percentages for schemes you cannot get.</li>
+        <li><b>Missing field → <span class="info">Needs information</span></b> in blue, never red: "We need one more detail. This is not a rejection."</li>
+        <li><b>Fair ranking:</b> suitability uses only sector fit, cost position, loan utilisation, income margin and completeness (85 pts → 100).</li>
+        <li><b>Zero sensitive-attribute scoring:</b> category/gender concessions appear as <em>sourced benefit tiers</em> (e.g. higher subsidy %), never as ranking points.</li>
+        <li><b>Provenance on every rule:</b> source URL, clause, effective date, last-verified date and verification status.</li>
+      </ul>
+    </div>
+    <div class="card solid">
+      <p class="muted" style="font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Example rule evidence</p>
+      <table>
+        <tr><th>Rule</th><th>Result</th></tr>
+        <tr><td>Age 18–55</td><td class="ok">✓ Pass · Clause 3.2</td></tr>
+        <tr><td>Family income ≤ ₹3,00,000</td><td class="ok">✓ Pass · Clause 2.2</td></tr>
+        <tr><td>Project cost ≤ ₹1,40,000</td><td class="ok">✓ Pass · Clause 3.1</td></tr>
+        <tr><td>Caste certificate</td><td class="info">ℹ Needs info</td></tr>
+        <tr><td>Benefit tier</td><td class="gold">35% subsidy (rural tier)</td></tr>
+      </table>
+      <p style="margin-top:14px;font-size:14px;" class="muted">What-If sliders let citizens test income, loan and cost changes without overwriting their saved profile.</p>
+    </div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>05</span></div>
+</section>
+
+<!-- 6. Gate 2 + 3 -->
+<section class="slide">
+  <div class="kicker">Gate 2 & Gate 3</div>
+  <h2>Affordable, documented, and routed</h2>
+  <div class="grid g2" style="gap:28px;">
+    <div class="card solid">
+      <h3 class="gold">💰 Affordability Simulator</h3>
+      <ul class="clean" style="margin-top:12px;">
+        <li>4 repayment frequencies with an amortisation table that reconciles principal to <b>within ₹1</b>.</li>
+        <li>Upfront principal reduction vs back-ended credit shown separately.</li>
+        <li>Moratorium interest: capitalised or simple — always disclosed.</li>
+        <li>Interest saved vs a commercial benchmark loan.</li>
+        <li>EMI-to-income badge: <span class="ok">≤30%</span> · <span class="warn">≤50%</span> · <span class="bad">&gt;50%</span>, labelled as an educational heuristic.</li>
+      </ul>
+    </div>
+    <div class="card solid">
+      <h3 class="gold">📑 Readiness & Partner Routing</h3>
+      <ul class="clean" style="margin-top:12px;">
+        <li>Checklist by identity, address, financial, business, education and caste documents.</li>
+        <li>On-device certificate check: format, issue date, name and income consistency — raw image discarded immediately.</li>
+        <li>One-click printable / PDF preparation dossier.</li>
+        <li>Nearest verified SCAs & nodal banks via in-browser Haversine distance; location never leaves the device.</li>
+        <li>Officer queue & scheme-version governance views for partners.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>06</span></div>
+</section>
+
+<!-- 7. Voice + OCR -->
+<section class="slide">
+  <div class="kicker">Inclusive Input</div>
+  <h2>Speak naturally. We'll do the maths — and ask you to confirm.</h2>
+  <div class="grid g2" style="gap:28px;">
+    <div class="card accent">
+      <p class="muted" style="font-size:13px;letter-spacing:1px;text-transform:uppercase;">Citizen says</p>
+      <p class="big-quote" style="margin:10px 0 18px;">"मेरी सालाना आय तीन लाख <span class="bad">नहीं</span> डेढ़ लाख है, लोन सवा दो लाख चाहिए"</p>
+      <p class="muted" style="font-size:13px;letter-spacing:1px;text-transform:uppercase;">This is what we heard</p>
+      <table style="margin-top:8px;">
+        <tr><td>Annual income</td><td class="gold">₹1,50,000 <span class="muted">(corrected from ₹3,00,000)</span></td></tr>
+        <tr><td>Requested loan</td><td class="gold">₹2,25,000</td></tr>
+      </table>
+    </div>
+    <div>
+      <ul class="clean">
+        <li><b>Bilingual number engine</b> — Indian commas, decimals, English & Hindi words, and fractional multipliers <span class="gold">सवा · डेढ़ · ढाई</span>. 30+ tested cases.</li>
+        <li><b>Self-correction</b> — understands "no wait", "sorry", "actually", "मतलब", "नहीं" within a 6-token window, and logs every edit.</li>
+        <li><b>Mandatory ConfirmCard</b> — voice and OCR never silently change the profile; low-confidence values are flagged.</li>
+        <li><b>5 interface languages</b> — English, Hindi, Marathi, Tamil, Telugu, plus large-text, high-contrast and readable-font modes.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>07</span></div>
+</section>
+
+<!-- 8. Privacy -->
+<section class="slide">
+  <div class="kicker">Trust by Design</div>
+  <h2>Built for the <span class="gold">DPDP Act 2023</span> from day one</h2>
+  <div class="grid g3" style="gap:18px;">
+    <div class="card solid"><h3>✅ Purpose-specific consent</h3><p>Separate opt-ins for <b>profile storage</b> and <b>partner referral</b>, with policy version and timestamp.</p></div>
+    <div class="card solid"><h3>🗑️ 1-click Right to Erasure</h3><p>Withdraw consent and delete profile, consents and referrals instantly from the privacy vault.</p></div>
+    <div class="card solid"><h3>⏳ 30-day auto-expiry</h3><p>Saved profiles carry a TTL; nothing is kept indefinitely.</p></div>
+    <div class="card solid"><h3>🪪 Aadhaar masking</h3><p>12-digit IDs stored only as <b>XXXX-XXXX-1234</b>; raw Aadhaar fields are stripped before save.</p></div>
+    <div class="card solid"><h3>📷 No raw images</h3><p>Certificates are read in browser memory and the image buffer is released immediately.</p></div>
+    <div class="card solid"><h3>🔐 Row-Level Security</h3><p>Postgres RLS bound to <b>auth.uid()</b>: one user can never read or write another's records. Audit trail is append-only.</p></div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>08</span></div>
+</section>
+
+<!-- 9. Architecture -->
+<section class="slide">
+  <div class="kicker">Technology</div>
+  <h2>Deterministic core, modern stack, runs online or offline</h2>
+  <div class="grid g3" style="gap:18px;">
+    <div class="card solid">
+      <h3 class="gold">Frontend</h3>
+      <p>React 19 · TypeScript · Vite · Tailwind CSS v4 · shadcn/ui · Recharts · Leaflet · jsPDF</p>
+      <p class="muted" style="margin-top:10px;font-size:14px;">Hybrid glass + solid UI for WCAG-friendly contrast on dense data.</p>
+    </div>
+    <div class="card solid">
+      <h3 class="gold">Domain engines</h3>
+      <p>Pure, unit-tested TypeScript modules: rules · eligibility · suitability · finance · geo · voice · OCR · scheme sync.</p>
+      <p class="muted" style="margin-top:10px;font-size:14px;">Same engines power the browser and the REST API.</p>
+    </div>
+    <div class="card solid">
+      <h3 class="gold">Backend & data</h3>
+      <p>Node REST API (11 endpoints) · Supabase Postgres + anonymous auth + RLS · Edge Functions for secrets.</p>
+      <p class="muted" style="margin-top:10px;font-size:14px;">Local snapshot fallback keeps the app working without a database.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px;">
+    <p style="font-size:15px;"><b class="gold">API surface:</b> <span class="tag">GET /api/schemes</span><span class="tag">POST /api/evaluate</span><span class="tag">POST /api/finance/simulate</span><span class="tag">POST /api/voice/extract</span><span class="tag">GET /api/partners</span><span class="tag">POST /api/dpdp/consents</span><span class="tag">POST /api/dpdp/profiles</span><span class="tag">DELETE /api/dpdp/erase</span><span class="tag">POST /api/schemes/sync</span></p>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>09</span></div>
+</section>
+
+<!-- 10. Proof -->
+<section class="slide">
+  <div class="kicker">What's Built Today</div>
+  <h2>Working product, live in production</h2>
+  <div class="grid g4" style="gap:18px;">
+    <div class="card accent center"><div class="num">41</div><p>clause-cited schemes<br/><span class="muted" style="font-size:14px;">central, apex, education, agri, state</span></p></div>
+    <div class="card accent center"><div class="num">48/48</div><p>automated tests passing<br/><span class="muted" style="font-size:14px;">rules, finance, voice, privacy, API</span></p></div>
+    <div class="card accent center"><div class="num">5</div><p>languages<br/><span class="muted" style="font-size:14px;">EN · HI · MR · TA · TE</span></p></div>
+    <div class="card accent center"><div class="num">11</div><p>REST endpoints<br/><span class="muted" style="font-size:14px;">+ 2 edge functions</span></p></div>
+  </div>
+  <div class="grid g2" style="gap:18px;margin-top:22px;">
+    <div class="card solid">
+      <h3>Scheme coverage</h3>
+      <p style="font-size:15px;">Central apex SC/ST/OBC/minority & women schemes <span class="muted">12</span></p><div class="bar"><span style="width:100%"></span></div>
+      <p style="font-size:15px;margin-top:10px;">Higher education, overseas & skill <span class="muted">10</span></p><div class="bar"><span style="width:83%"></span></div>
+      <p style="font-size:15px;margin-top:10px;">MSME & credit-linked <span class="muted">8</span></p><div class="bar"><span style="width:67%"></span></div>
+      <p style="font-size:15px;margin-top:10px;">Agriculture, dairy, SHG & solar <span class="muted">6</span></p><div class="bar"><span style="width:50%"></span></div>
+      <p style="font-size:15px;margin-top:10px;">State channelizing agency schemes <span class="muted">5</span></p><div class="bar"><span style="width:42%"></span></div>
+    </div>
+    <div class="card solid">
+      <h3>Try it now</h3>
+      <ul class="clean" style="margin-top:10px;">
+        <li><b class="gold">schemelens.vercel.app</b> — auto-deploys on every push</li>
+        <li>4 sample personas for an instant end-to-end demo</li>
+        <li>Open-source on GitHub with PDR, TRD and UI/UX specs</li>
+        <li>Initial bundle ≈ 147 KB gzipped</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>10</span></div>
+</section>
+
+<!-- 11. Differentiation -->
+<section class="slide">
+  <div class="kicker">Why SchemeLens</div>
+  <h2>Beyond a scheme directory</h2>
+  <table>
+    <tr><th style="width:34%;">Capability</th><th>Typical scheme portal</th><th>SchemeLens</th></tr>
+    <tr><td>Eligibility explanation</td><td class="muted">Match % or simple list</td><td class="ok">Rule-by-rule result with official clause</td></tr>
+    <tr><td>Fairness</td><td class="muted">Often unspecified</td><td class="ok">No sensitive-attribute scoring; sourced benefit tiers</td></tr>
+    <tr><td>Loan affordability</td><td class="muted">Not covered</td><td class="ok">4-frequency EMI, subsidy & moratorium, ₹1 reconciliation</td></tr>
+    <tr><td>Document readiness</td><td class="muted">Static document list</td><td class="ok">On-device check + printable dossier</td></tr>
+    <tr><td>Where to apply</td><td class="muted">Generic links</td><td class="ok">Nearest verified SCA / bank by GPS</td></tr>
+    <tr><td>Voice input</td><td class="muted">Rare, English-first</td><td class="ok">Hindi/English with self-correction + confirmation</td></tr>
+    <tr><td>Privacy</td><td class="muted">Unclear retention</td><td class="ok">DPDP consent, 30-day TTL, masking, 1-click erasure</td></tr>
+  </table>
+  <div class="footer"><span>SchemeLens</span><span>11</span></div>
+</section>
+
+<!-- 12. Impact & model -->
+<section class="slide">
+  <div class="kicker">Impact & Sustainability</div>
+  <h2>Who benefits, and how it scales</h2>
+  <div class="grid g2" style="gap:28px;">
+    <div>
+      <h3 class="gold" style="margin-bottom:14px;">Impact</h3>
+      <ul class="clean">
+        <li><b>Citizens</b> — fewer wasted visits, clearer expectations, applications that arrive complete.</li>
+        <li><b>State agencies & banks</b> — pre-screened, document-ready leads with an audit trail.</li>
+        <li><b>Assisted channels</b> — CSC operators, SHG federations and NGOs get a guided, multilingual tool.</li>
+        <li><b>Policy teams</b> — versioned scheme rules with review → approve → publish governance.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="gold" style="margin-bottom:14px;">Go-to-market (proposed)</h3>
+      <div class="grid" style="gap:12px;">
+        <div class="card solid"><h3>Free for citizens</h3><p>Discovery, affordability and readiness always free.</p></div>
+        <div class="card solid"><h3>B2G / partner licensing</h3><p>Officer queue, analytics and scheme-version management for SCAs, banks and departments.</p></div>
+        <div class="card solid"><h3>CSR & foundation pilots</h3><p>District-level rollouts with assisted onboarding.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>12</span></div>
+</section>
+
+<!-- 13. Roadmap -->
+<section class="slide">
+  <div class="kicker">Roadmap</div>
+  <h2>Next 12 months</h2>
+  <div class="flow">
+    <div class="step card solid"><p class="gold" style="font-weight:800;">Phase 1 · 0–3 mo</p><h3 style="margin-top:6px;">Verify & pilot</h3><ul class="clean" style="margin-top:10px;"><li>Primary-source verification of all rules</li><li>Pilot with one district & SCA</li><li>Live Supabase backend</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="step card solid"><p class="gold" style="font-weight:800;">Phase 2 · 3–6 mo</p><h3 style="margin-top:6px;">Scale catalog</h3><ul class="clean" style="margin-top:10px;"><li>Automated ingestion from official open-data feeds</li><li>Hundreds of central & state schemes</li><li>More Indian languages</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="step card solid"><p class="gold" style="font-weight:800;">Phase 3 · 6–9 mo</p><h3 style="margin-top:6px;">Integrate</h3><ul class="clean" style="margin-top:10px;"><li>DigiLocker document pull (with consent)</li><li>Bank / portal referral APIs</li><li>Offline PWA for low connectivity</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="step card solid"><p class="gold" style="font-weight:800;">Phase 4 · 9–12 mo</p><h3 style="margin-top:6px;">Expand</h3><ul class="clean" style="margin-top:10px;"><li>Multi-state rollout</li><li>Outcome analytics for departments</li><li>WhatsApp / IVR voice channel</li></ul></div>
+  </div>
+  <div class="footer"><span>SchemeLens</span><span>13</span></div>
+</section>
+
+<!-- 14. Closing -->
+<section class="slide" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+  <div class="logo" style="margin-bottom:30px;"><div class="mark">SL</div><div class="name">Scheme<span class="gold">Lens</span></div></div>
+  <h1 style="font-size:56px;">Every eligible citizen,<br/><span class="gold">ready to apply.</span></h1>
+  <p style="font-size:20px;margin-top:24px;max-width:820px;">We're looking for pilot partners — state channelizing agencies, banks, CSC networks and CSR foundations — to put SchemeLens in front of real applicants.</p>
+  <div class="grid g3" style="gap:18px;margin-top:40px;width:900px;">
+    <div class="card"><p class="muted" style="font-size:13px;">LIVE DEMO</p><p class="gold" style="font-weight:700;">schemelens.vercel.app</p></div>
+    <div class="card"><p class="muted" style="font-size:13px;">SOURCE</p><p class="gold" style="font-weight:700;">github.com/Chandresh005/schemelens</p></div>
+    <div class="card"><p class="muted" style="font-size:13px;">CONTACT</p><p class="gold" style="font-weight:700;">chandresh2321@gmail.com</p></div>
+  </div>
+  <p class="muted" style="margin-top:34px;font-size:13px;">SchemeLens is a preparation and decision-support assistant, not a government sanctioning portal. Scheme terms must be confirmed with the official agency.</p>
+</section>
+
+</body>
+</html>

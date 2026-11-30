@@ -1,10 +1,16 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Mic, MicOff, Sparkles, ShieldAlert, Volume2, X } from "lucide-react";
-import { extractProfileFromUtterance, type VoiceExtractionOutput } from "@/packages/voice/extract";
+import { Mic, MicOff, Sparkles, ShieldAlert, HelpCircle, Wand2, X } from "lucide-react";
+import { type VoiceExtractionOutput } from "@/packages/voice/extract";
+import {
+  extractWithFallbacks,
+  getMissingKeyFields,
+  type FallbackStrategy,
+} from "@/packages/voice/fallbackChain";
 import { parseSpokenIndianNumber } from "@/packages/voice/numbers";
 import { cleanVoiceTranscript } from "@/packages/voice/cleanup";
 import { SAMPLE_PERSONAS } from "@/data/seedData";
 import { ConfirmCard } from "./ConfirmCard";
+import { GuidedFieldFill } from "./GuidedFieldFill";
 import type { ApplicantProfile } from "@/packages/engine/rules";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -19,11 +25,40 @@ export function WisprFlowVoiceBar({
 }) {
   const { language } = useLanguage();
   const [voiceState, setVoiceState] = useState<
-    "idle" | "permission" | "listening" | "processing" | "review" | "mic_denied"
+    "idle" | "permission" | "listening" | "processing" | "guided" | "review" | "mic_denied"
   >("idle");
   const [manualText, setManualText] = useState("");
   const [reviewPayload, setReviewPayload] = useState<VoiceExtractionOutput | null>(null);
+  const [missingKeyFields, setMissingKeyFields] = useState<Array<keyof ApplicantProfile>>([]);
+  const [strategiesUsed, setStrategiesUsed] = useState<FallbackStrategy[]>([]);
+  const [fallbackReason, setFallbackReason] = useState<string>("");
   const recognitionRef = useRef<any>(null);
+
+  const applyFallbackExtraction = (
+    alternatives: string[],
+    provider: VoiceExtractionOutput["provider"],
+    isSample = false
+  ) => {
+    setVoiceState("processing");
+    const res = extractWithFallbacks(alternatives, provider);
+    if (isSample) {
+      res.output.extractedFields.isSamplePersona = true;
+    }
+    setReviewPayload(res.output);
+    setMissingKeyFields(res.missingKeyFields);
+    setStrategiesUsed(res.strategiesUsed);
+
+    // If nothing at all could be extracted from speech/text, automatically open Strategy 4 (Guided Q&A fallback)
+    if (Object.keys(res.output.extractedFields).length <= 1 && res.missingKeyFields.length >= 4) {
+      setFallbackReason(
+        "Primary speech parser could not detect enough profile fields — switched to Guided Step-by-Step Auto-Fill."
+      );
+      setVoiceState("guided");
+    } else {
+      setFallbackReason("");
+      setVoiceState("review");
+    }
+  };
 
   // Global Alt+Space shortcut to open voice permission/listening
   useEffect(() => {
@@ -59,25 +94,48 @@ export function WisprFlowVoiceBar({
           ? "te-IN"
           : "en-IN";
       rec.interimResults = false;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 3;
 
       rec.onstart = () => {
         setVoiceState("listening");
       };
 
       rec.onresult = (event: any) => {
-        const transcript = event.results?.[0]?.[0]?.transcript || "";
-        setVoiceState("processing");
-        const extracted = extractProfileFromUtterance(transcript, "wispr-flow-local-engine");
-        setReviewPayload(extracted);
-        setVoiceState("review");
+        const resultList = event.results?.[0];
+        const alternatives: string[] = [];
+        if (resultList) {
+          for (let i = 0; i < resultList.length; i++) {
+            if (resultList[i]?.transcript) {
+              alternatives.push(resultList[i].transcript);
+            }
+          }
+        }
+        if (alternatives.length === 0) {
+          alternatives.push("");
+        }
+        applyFallbackExtraction(alternatives, "wispr-flow-local-engine", false);
       };
 
       rec.onerror = (event: any) => {
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setFallbackReason("Microphone permission denied — switched to Guided Question & Template Fallback.");
           setVoiceState("mic_denied");
         } else {
-          setVoiceState("idle");
+          setFallbackReason(
+            `Speech recognition interrupted (${event.error || "no-speech"}) — switched to Guided Auto-Fill Assistant.`
+          );
+          setReviewPayload({
+            rawTranscript: "",
+            cleanedTranscript: "",
+            corrections: [],
+            extractedFields: { userType: "entrepreneur" },
+            confidence: "low",
+            ambiguities: [],
+            provider: "wispr-flow-local-engine",
+          });
+          setMissingKeyFields(getMissingKeyFields({ userType: "entrepreneur" }));
+          setStrategiesUsed(["guided-questions"]);
+          setVoiceState("guided");
         }
       };
 
@@ -102,16 +160,34 @@ export function WisprFlowVoiceBar({
   };
 
   const runUtteranceSimulation = (sampleText: string, isSample = false) => {
-    setVoiceState("processing");
-    const extracted = extractProfileFromUtterance(
-      sampleText,
-      isSample ? "sample-voice-preset" : "wispr-flow-local-engine"
+    applyFallbackExtraction(
+      [sampleText],
+      isSample ? "sample-voice-preset" : "wispr-flow-local-engine",
+      isSample
     );
-    if (isSample) {
-      extracted.extractedFields.isSamplePersona = true;
+  };
+
+  const startGuidedFallbackDirectly = () => {
+    const base: Partial<ApplicantProfile> = reviewPayload?.extractedFields || {
+      userType: "entrepreneur",
+    };
+    const missing = getMissingKeyFields(base);
+    if (!reviewPayload) {
+      setReviewPayload({
+        rawTranscript: manualText || "(Guided Fallback Assistant)",
+        cleanedTranscript: manualText || "(Guided Fallback Assistant)",
+        corrections: [],
+        extractedFields: base,
+        confidence: "low",
+        ambiguities: [],
+        provider: "wispr-flow-local-engine",
+      });
     }
-    setReviewPayload(extracted);
-    setVoiceState("review");
+    setMissingKeyFields(missing);
+    setStrategiesUsed((prev) =>
+      prev.includes("guided-questions") ? prev : [...prev, "guided-questions"]
+    );
+    setVoiceState("guided");
   };
 
   return (
@@ -140,14 +216,25 @@ export function WisprFlowVoiceBar({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {voiceState === "idle" && (
-              <button
-                type="button"
-                onClick={() => setVoiceState("permission")}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFCD75] px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-[#fbd998] cursor-pointer"
-              >
-                <Mic className="h-4 w-4" />
-                Speak Your Profile
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setVoiceState("permission")}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFCD75] px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-[#fbd998] cursor-pointer"
+                >
+                  <Mic className="h-4 w-4" />
+                  Speak Your Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={startGuidedFallbackDirectly}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sky-400/40 bg-sky-500/15 px-4 py-2.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 cursor-pointer"
+                  title="Alternative step-by-step guided auto-fill if voice dictation fails"
+                >
+                  <Wand2 className="h-4 w-4 text-[#38BDF8]" />
+                  Guided Auto-Fill Alternative
+                </button>
+              </>
             )}
 
             {voiceState === "listening" && (
@@ -206,22 +293,49 @@ export function WisprFlowVoiceBar({
           </div>
         )}
 
-        {/* Mic Denied Graceful Fallback */}
+        {/* Mic Denied Graceful Fallback with Alternative Auto-Fill Options */}
         {voiceState === "mic_denied" && (
-          <div className="mt-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-[#FBBF24] shrink-0" />
-              <span>
-                Microphone unavailable. Continue by typing or testing a sample voice utterance below.
-              </span>
+          <div className="mt-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="h-4 w-4 text-[#FBBF24] shrink-0 mt-0.5" />
+              <div>
+                <strong className="text-amber-100 block">
+                  Microphone unavailable — Alternative Auto-Fill Ready
+                </strong>
+                <span>
+                  Use our Guided Step-by-Step Auto-Fill Assistant, type a natural sentence, or pick a 1-tap preset below.
+                </span>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setVoiceState("idle")}
-              className="text-xs underline text-zinc-300 cursor-pointer"
-            >
-              Dismiss
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={startGuidedFallbackDirectly}
+                className="rounded-xl bg-[#38BDF8] px-3.5 py-2 text-xs font-bold text-zinc-950 cursor-pointer"
+              >
+                Launch Guided Auto-Fill
+              </button>
+              <button
+                type="button"
+                onClick={() => setVoiceState("idle")}
+                className="text-xs underline text-zinc-300 cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        {fallbackReason && (
+          <div className="mt-3 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-[11px] text-sky-200 flex items-center justify-between gap-2">
+            <span>
+              <strong className="text-[#38BDF8]">Auto-Fill Fallback Active:</strong> {fallbackReason}
+            </span>
+            {strategiesUsed.length > 0 && (
+              <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                Chain: {strategiesUsed.join(" → ")}
+              </span>
+            )}
           </div>
         )}
 
@@ -265,35 +379,103 @@ export function WisprFlowVoiceBar({
         </div>
       </div>
 
-      {/* Mandatory Confirmation Card */}
-      {voiceState === "review" && reviewPayload && (
-        <ConfirmCard
-          sourceLabel={
-            reviewPayload.provider === "sample-voice-preset"
-              ? "Wispr Flow Sample Utterance (SAMPLE)"
-              : "Wispr Flow Voice Parser"
+      {/* Strategy 4: Guided Step-by-Step Auto-Fill Fallback when primary voice extraction is incomplete */}
+      {voiceState === "guided" && (
+        <GuidedFieldFill
+          missingFields={
+            missingKeyFields.length > 0
+              ? missingKeyFields
+              : getMissingKeyFields(reviewPayload?.extractedFields || { userType: "entrepreneur" })
           }
-          rawText={reviewPayload.rawTranscript}
-          cleanedText={reviewPayload.cleanedTranscript}
-          corrections={reviewPayload.corrections}
-          ambiguities={reviewPayload.ambiguities}
-          confidence={reviewPayload.confidence}
-          initialFields={reviewPayload.extractedFields}
-          onConfirm={(confirmed) => {
-            onConfirmProfile(
-              confirmed,
-              reviewPayload.provider === "sample-voice-preset"
-                ? "SAMPLE Voice"
-                : "Wispr Flow Confirmed"
+          baseFields={reviewPayload?.extractedFields || { userType: "entrepreneur" }}
+          language={language}
+          onComplete={(mergedFields, answeredCount) => {
+            const base = reviewPayload || {
+              rawTranscript: manualText || "(Guided Fallback Assistant)",
+              cleanedTranscript: manualText || "(Guided Fallback Assistant)",
+              corrections: [],
+              extractedFields: {},
+              confidence: "high" as const,
+              ambiguities: [],
+              provider: "wispr-flow-local-engine" as const,
+            };
+            const remaining = getMissingKeyFields(mergedFields);
+            setMissingKeyFields(remaining);
+            setStrategiesUsed((prev) =>
+              prev.includes("guided-questions") ? prev : [...prev, "guided-questions"]
             );
-            setVoiceState("idle");
-            setReviewPayload(null);
+            setReviewPayload({
+              ...base,
+              extractedFields: mergedFields,
+              confidence: remaining.length === 0 && answeredCount > 0 ? "high" : base.confidence,
+            });
+            setVoiceState("review");
           }}
-          onCancel={() => {
-            setVoiceState("idle");
-            setReviewPayload(null);
+          onSkipAll={() => {
+            setVoiceState("review");
           }}
         />
+      )}
+
+      {/* Mandatory Confirmation Card */}
+      {voiceState === "review" && reviewPayload && (
+        <div>
+          {missingKeyFields.length > 0 && (
+            <div className="mt-3 rounded-2xl border border-sky-500/35 bg-sky-500/10 p-3.5 text-xs text-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="h-4 w-4 text-[#38BDF8] shrink-0" />
+                <span>
+                  <strong>{missingKeyFields.length} key detail(s)</strong> were not detected in your speech (
+                  <span className="text-sky-300 font-semibold">{missingKeyFields.join(", ")}</span>). You can answer them one-by-one with our Guided Fallback Assistant or edit them below.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setStrategiesUsed((prev) =>
+                    prev.includes("guided-questions") ? prev : [...prev, "guided-questions"]
+                  );
+                  setVoiceState("guided");
+                }}
+                className="shrink-0 rounded-xl bg-[#38BDF8] px-3.5 py-2 text-xs font-bold text-zinc-950 hover:bg-sky-300 cursor-pointer"
+              >
+                Fill Missing Fields ({missingKeyFields.length})
+              </button>
+            </div>
+          )}
+          <ConfirmCard
+            sourceLabel={
+              reviewPayload.provider === "sample-voice-preset"
+                ? "Wispr Flow Sample Utterance (SAMPLE)"
+                : `Wispr Flow + Fallback Chain (${strategiesUsed.join(" → ") || "cue-parser"})`
+            }
+            rawText={reviewPayload.rawTranscript}
+            cleanedText={reviewPayload.cleanedTranscript}
+            corrections={reviewPayload.corrections}
+            ambiguities={reviewPayload.ambiguities}
+            confidence={reviewPayload.confidence}
+            initialFields={reviewPayload.extractedFields}
+            extraNotes={
+              strategiesUsed.length > 1
+                ? [`Auto-Fill Fallback Chain applied: ${strategiesUsed.join(" → ")}`]
+                : undefined
+            }
+            onConfirm={(confirmed) => {
+              onConfirmProfile(
+                confirmed,
+                reviewPayload.provider === "sample-voice-preset"
+                  ? "SAMPLE Voice"
+                  : "Wispr Flow Confirmed"
+              );
+              setVoiceState("idle");
+              setReviewPayload(null);
+            }}
+            onCancel={() => {
+              setVoiceState("idle");
+              setReviewPayload(null);
+            }}
+          />
+        </div>
       )}
     </div>
   );

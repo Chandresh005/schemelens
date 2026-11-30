@@ -9,7 +9,7 @@ import { evaluateAllSchemes, evaluateScheme } from "../../src/packages/engine/el
 import { calculateFinanceScenario, type RepaymentFrequency } from "../../src/packages/engine/finance";
 import { sortPartnersByDistance } from "../../src/packages/engine/geo";
 import { syncWithGovernmentOpenDataApi } from "../../src/packages/engine/schemeSyncEngine";
-import { extractProfileFromUtterance } from "../../src/packages/voice/extract";
+import { extractWithFallbacks } from "../../src/packages/voice/fallbackChain";
 import { SCHEME_VERSIONS_SEED, PARTNERS_SEED } from "../../src/data/seedData";
 import type { ApplicantProfile } from "../../src/packages/engine/rules";
 
@@ -193,14 +193,32 @@ export function handleSimulateFinance(body: {
   });
 }
 
-export function handleExtractVoiceTranscript(body: { transcript: string }) {
-  if (!body || typeof body.transcript !== "string") {
-    throw new Error("VALIDATION_ERROR: 'transcript' string is required.");
+export function handleExtractVoiceTranscript(body: {
+  transcript?: string;
+  alternatives?: string[];
+}) {
+  const candidates =
+    Array.isArray(body?.alternatives) && body.alternatives.length > 0
+      ? body.alternatives
+      : typeof body?.transcript === "string"
+      ? [body.transcript]
+      : [];
+
+  if (candidates.length === 0) {
+    throw new Error("VALIDATION_ERROR: 'transcript' string or 'alternatives' array is required.");
   }
-  const extraction = extractProfileFromUtterance(body.transcript);
+
+  const fallbackResult = extractWithFallbacks(candidates);
   return {
     requiresMandatoryConfirmCard: true,
-    extraction,
+    extraction: fallbackResult.output,
+    fallbackChain: {
+      strategiesUsed: fallbackResult.strategiesUsed,
+      inferredFields: fallbackResult.inferredFields,
+      missingKeyFields: fallbackResult.missingKeyFields,
+      filledKeyFieldCount: fallbackResult.filledKeyFieldCount,
+      totalKeyFieldCount: fallbackResult.totalKeyFieldCount,
+    },
   };
 }
 

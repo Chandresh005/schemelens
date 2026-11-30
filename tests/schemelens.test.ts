@@ -362,4 +362,27 @@ describe("6. Backend REST API Controllers (backend/routes/api.ts)", () => {
     const erased = handleEraseCitizenData("citizen-001");
     expect(erased.erased).toBe(true);
   });
+
+  it("recovers missing fields via the multi-strategy auto-fill fallback chain (alternative-merge + positional-heuristic)", async () => {
+    const { extractWithFallbacks } = await import("../src/packages/voice/fallbackChain");
+
+    // 1. Positional heuristic fallback: unlabelled numbers ('32, Mumbai, 1.8 lakh, 2.5 lakh, 2 lakh')
+    const positional = extractWithFallbacks([
+      "Sunita Devi, 32, Mumbai Maharashtra, 1.8 lakh, 2.5 lakh, 2 lakh handicraft",
+    ]);
+    expect(positional.strategiesUsed).toContain("positional-heuristic");
+    expect(positional.output.extractedFields.age).toBe(32);
+    expect(positional.output.extractedFields.annualIncome).toBe(180000);
+    expect(positional.output.extractedFields.projectCost).toBe(250000);
+    expect(positional.output.extractedFields.requestedLoan).toBe(200000);
+    expect(positional.inferredFields).toContain("annualIncome");
+
+    // 2. Multi-alternative merge fallback: primary hypothesis missed loan cue, secondary hypothesis caught it
+    const merged = extractWithFallbacks([
+      "My age is 29 from Pune Maharashtra annual income is 1.5 lakh for manufacturing",
+      "My age is 29 from Pune Maharashtra annual income is 1.5 lakh and required loan 3 lakh for manufacturing",
+    ]);
+    expect(merged.output.extractedFields.annualIncome).toBe(150000);
+    expect(merged.output.extractedFields.requestedLoan).toBe(300000);
+  });
 });
