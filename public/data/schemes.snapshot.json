@@ -1,0 +1,18 @@
+{
+  "snapshotVersion": "3.2.1",
+  "generatedAt": "2026-11-30",
+  "note": "Read-only public fallback snapshot of published scheme versions including integrated BHUSEWA schemes.",
+  "schemesCount": 9,
+  "slugs": [
+    "pmegp-credit-linked-subsidy",
+    "nsfdc-term-loan-scheme",
+    "mahila-samriddhi-yojana",
+    "nsfdc-micro-credit-finance",
+    "stand-up-india-greenfield",
+    "pm-mudra-yojana",
+    "nsfdc-educational-loan-scheme",
+    "pm-ajay-sc-enterprise-grant",
+    "swachhta-udyami-yojana",
+    "green-business-clean-mobility-scheme"
+  ]
+}
